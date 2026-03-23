@@ -1,0 +1,22 @@
+# OpenClaw 本地状态
+.openclaw/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 临时文件
+*.tmp
+*.bak
+*.log
+
+# 如果有 memory 目录的原始日志，可以选择排除
+# memory/YYYY-MM-DD.md
+# 但保留 MEMORY.md 和其他重要文件

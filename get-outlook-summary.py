@@ -68,9 +68,8 @@ def get_recent_emails(email_addr, password, server, port, limit=20):
         imap.login(email_addr, password)
         imap.select('INBOX')
 
-        # 搜索最近的邮件（最近 24 小时）
-        since_date = (datetime.now() - timedelta(days=1)).strftime('%d-%b-%Y')
-        status, messages = imap.search(None, f'(SINCE "{since_date}")')
+        # 搜索所有邮件（不限制时间范围）
+        status, messages = imap.search(None, 'ALL')
 
         if status != 'OK':
             return []
@@ -82,39 +81,49 @@ def get_recent_emails(email_addr, password, server, port, limit=20):
         emails = []
         for email_id in email_ids:
             try:
-                status, msg_data = imap.fetch(email_id, '(RFC822)')
+                # 使用 BODY.PEEK[] 读取完整邮件内容（不标记为已读）
+                status, msg_data = imap.fetch(email_id, '(BODY[])')
                 if status == 'OK':
-                    raw_email = msg_data[0][1]
-                    msg = email.message_from_bytes(raw_email)
+                    # 处理 IMAP 返回的数据格式
+                    # iCloud 返回格式：[(b'1 (BODY[] {size}', <email_bytes>), b')']
+                    raw_email = None
 
-                    # 提取邮件信息
-                    email_info = {
-                        'id': email_id.decode(),
-                        'from': decode_email_header(msg.get('From', '')),
-                        'subject': decode_email_header(msg.get('Subject', '')),
-                        'date': msg.get('Date', ''),
-                        'to': decode_email_header(msg.get('To', '')),
-                        'flags': imap.fetch(email_id, '(FLAGS)')[1][0].decode() if imap.fetch(email_id, '(FLAGS)')[1] else ''
-                    }
+                    for part in msg_data:
+                        if isinstance(part, tuple) and len(part) > 1:
+                            # 第一个元素是响应标签，第二个是邮件内容
+                            raw_email = part[1]
+                            break
 
-                    # 获取邮件正文（前 200 字符）
-                    body = ""
-                    if msg.is_multipart():
-                        for part in msg.walk():
-                            if part.get_content_type() == 'text/plain':
-                                try:
-                                    body = part.get_payload(decode=True).decode('utf-8', errors='ignore')
-                                    break
-                                except:
-                                    continue
-                    else:
-                        try:
-                            body = msg.get_payload(decode=True).decode('utf-8', errors='ignore')
-                        except:
-                            body = ""
+                    if raw_email:
+                        msg = email.message_from_bytes(raw_email)
 
-                    email_info['snippet'] = body[:200] if body else ""
-                    emails.append(email_info)
+                        # 提取邮件信息
+                        email_info = {
+                            'id': email_id.decode() if isinstance(email_id, bytes) else str(email_id),
+                            'from': decode_email_header(msg.get('From', '')),
+                            'subject': decode_email_header(msg.get('Subject', '')),
+                            'date': msg.get('Date', ''),
+                            'to': decode_email_header(msg.get('To', ''))
+                        }
+
+                        # 获取邮件正文（前 200 字符）
+                        body = ""
+                        if msg.is_multipart():
+                            for part in msg.walk():
+                                if part.get_content_type() == 'text/plain':
+                                    try:
+                                        body = part.get_payload(decode=True).decode('utf-8', errors='ignore')
+                                        break
+                                    except:
+                                        continue
+                        else:
+                            try:
+                                body = msg.get_payload(decode=True).decode('utf-8', errors='ignore')
+                            except:
+                                body = ""
+
+                        email_info['snippet'] = body[:200] if body else ""
+                        emails.append(email_info)
 
             except Exception as e:
                 print(f"Error parsing email {email_id}: {e}")
@@ -132,7 +141,7 @@ def get_recent_emails(email_addr, password, server, port, limit=20):
 def generate_summary(emails):
     """生成邮件摘要"""
     if not emails:
-        return "📧 Outlook 邮件日报\n\n✅ 没有新邮件"
+        return "📧 iCloud 邮件日报\n\n✅ 没有新邮件"
 
     total = len(emails)
     important = []
@@ -147,7 +156,7 @@ def generate_summary(emails):
         is_important = any(keyword in subject.lower() for keyword in
                           ['urgent', 'important', '紧急', '重要', 'asap', 'deadline'])
         is_work = any(keyword in from_addr.lower() for keyword in
-                      ['@skyisz.com', '@company', 'work', 'business'])
+                      ['@skyisz.com', '@company', 'work', 'business', '@me.com'])
 
         if is_important:
             important.append(email)
@@ -158,12 +167,12 @@ def generate_summary(emails):
 
     # 生成摘要
     summary_lines = [
-        f"📧 Outlook 邮件日报 - {datetime.now().strftime('%Y-%m-%d')}",
+        f"📧 iCloud 邮件日报 - {datetime.now().strftime('%Y-%m-%d')}",
         "",
         f"📊 统计概览:",
         f"- 总计: {total} 封",
         f"⚠️ 重要邮件: {len(important)} 封",
-        f"💼 工作邮件: {len(work)} 封",
+        f"💼 工作/个人邮件: {len(work)} 封",
         f"📬 其他: {len(others)} 封",
         ""
     ]
@@ -177,7 +186,7 @@ def generate_summary(emails):
         summary_lines.append("")
 
     if work:
-        summary_lines.append("💼 工作邮件:")
+        summary_lines.append("💼 工作/个人邮件:")
         for i, email in enumerate(work[:5], 1):
             sender = email['from'].split('<')[0].strip() if '<' in email['from'] else email['from']
             summary_lines.append(f"{i}. [{sender}]")

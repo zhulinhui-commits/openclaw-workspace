@@ -1,0 +1,59 @@
+# Outlook 邮件摘要配置结果
+
+## 当前状态
+
+❌ **连接失败**: 登录验证失败
+
+## 原因分析
+
+Skyisz.com 邮箱可能需要使用以下认证方式之一：
+
+1. **应用密码（App Password）**
+   - 对于启用了两步验证的账户，普通密码无法通过 IMAP 登录
+   - 需要在 Microsoft 账户安全设置中生成专门的应用密码
+
+2. **OAuth2 认证**
+   - 企业邮箱通常使用 OAuth2 认证
+   - 需要注册应用程序并获取访问令牌
+
+## 解决方案
+
+### 方案一：使用应用密码（推荐，较简单）
+
+如果你启用了两步验证，请：
+
+1. 登录 https://account.microsoft.com/security
+2. 找到"高级安全选项"
+3. 点击"创建新的应用密码"
+4. 复制生成的应用密码
+5. 把应用密码提供给我（替换当前密码）
+
+### 方案二：使用 OAuth2（更安全，但较复杂）
+
+这需要：
+- 在 Azure AD 中注册应用程序
+- 配置权限
+- 获取客户端 ID 和密钥
+- 实现 OAuth2 认证流程
+
+## 当前配置
+
+- 邮箱: shurink@skyisz.com
+- 服务器: outlook.office365.com
+- 端口: 993 (SSL)
+
+## 测试脚本
+
+已创建测试脚本: `~/.openclaw/workspace/get-outlook-summary.py`
+
+可以手动运行测试:
+```bash
+cd ~/.openclaw/workspace && python3 get-outlook-summary.py
+```
+
+## 下一步
+
+请确认：
+1. 是否启用了两步验证？
+2. 能否创建应用密码？
+3. 或者是否需要配置 OAuth2？

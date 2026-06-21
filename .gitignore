@@ -1,6 +1,15 @@
 # OpenClaw 本地状态
 .openclaw/
 
+# 环境变量和密钥
+.env
+*.env
+
+# Python 虚拟环境
+.venv/
+venv/
+ENV/
+
 # 系统文件
 .DS_Store
 Thumbs.db

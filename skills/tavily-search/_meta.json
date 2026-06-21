@@ -1,0 +1,9 @@
+{
+  "name": "tavily-search",
+  "version": "1.0.0",
+  "description": "Tavily Search 技能 - 实时网络搜索工具",
+  "author": "moe",
+  "created": "2026-03-28",
+  "tags": ["search", "web", "tavily", "ai", "information"],
+  "category": "tools"
+}

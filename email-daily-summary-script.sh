@@ -1,39 +1,62 @@
 #!/bin/bash
-# Outlook 邮件每日摘要脚本
-# 每天 7:00 执行，通过 Telegram 发送给用户
+# iCloud 邮件每日摘要脚本
+# 每天 7:00 执行，通过 OpenClaw 发送给用户
 
 DATE=$(date +%Y-%m-%d)
 TIME=$(date +%H:%M:%S)
-USER_ID="7413057601"  # 用户的 Telegram ID
+CONFIG_FILE="$HOME/.openclaw/.email-config.sh"
+SCRIPT_DIR="$HOME/.openclaw/workspace"
+PYTHON_SCRIPT="$SCRIPT_DIR/get-icloud-email-summary.py"
+OUTPUT_FILE="$HOME/.openclaw/email-summary.txt"
+LOG_FILE="$HOME/.openclaw/email-summary.log"
 
+{
 echo "=========================================="
-echo "📧 Outlook 邮件日报生成中..."
+echo "📧 iCloud 邮件日报生成中..."
 echo "日期: $DATE $TIME"
 echo "=========================================="
 
-# TODO: 这里需要实现获取 Outlook 邮件的逻辑
-# 方案选项：
-# 1. 使用 Microsoft Graph API (需要 OAuth 认证)
-# 2. 使用 browser-use 自动化浏览器 (需要先安装依赖)
-# 3. 使用 IMAP 协议访问 Outlook (需要账号密码或应用密码)
-# 4. 使用现有邮件客户端命令行工具
+# 加载邮箱配置
+if [ -f "$CONFIG_FILE" ]; then
+    source "$CONFIG_FILE"
+else
+    echo "❌ 配置文件不存在: $CONFIG_FILE"
+    exit 1
+fi
 
-# 当前生成一个占位符摘要
-SUMMARY="📧 Outlook 邮件日报 - $DATE
+# 执行 Python 脚本获取邮件
+cd "$SCRIPT_DIR"
+python3 "$PYTHON_SCRIPT" > "$OUTPUT_FILE" 2>&1
 
-⚠️ 邮件获取功能需要配置
-请设置以下之一：
-1. Microsoft Graph API 访问令牌
-2. Outlook IMAP 访问权限
-3. 浏览器自动化配置
+if [ $? -eq 0 ]; then
+    echo "✅ 邮件摘要生成成功"
+    cat "$OUTPUT_FILE"
 
-配置完成后，此脚本将自动发送实际邮件摘要。
-"
+    # 读取摘要内容
+    SUMMARY=$(cat "$OUTPUT_FILE")
 
-echo "$SUMMARY"
+    # 尝试发送到用户的直接聊天
+    # 使用会话键 telegram:direct:7413057601
+    if [ -n "$SUMMARY" ]; then
+        echo ""
+        echo "📤 正在发送邮件摘要到 Telegram..."
+
+        # 尝试通过 openclaw message send 发送
+        # 这需要用户有一个活跃的 Telegram 直接聊天
+        if command -v openclaw >/dev/null 2>&1; then
+            # 尝试发送（如果目标不可用会失败但不影响脚本）
+            openclaw message send --channel telegram --target 7413057601 --message "$SUMMARY" >> "$LOG_FILE" 2>&1 || echo "⚠️ 无法发送到 Telegram（目标可能不可用）"
+        else
+            echo "⚠️ openclaw CLI 不可用"
+        fi
+    fi
+else
+    echo "❌ 邮件摘要生成失败"
+fi
+
 echo ""
-
-# TODO: 发送到 Telegram
-# 使用 OpenClaw 的消息系统发送
-
+echo "=========================================="
 echo "✅ 脚本执行完成"
+echo "=========================================="
+
+} >> "$LOG_FILE" 2>&1

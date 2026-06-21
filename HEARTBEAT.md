@@ -1,7 +1,9 @@
-# HEARTBEAT.md Template
+# HEARTBEAT.md
 
-```markdown
-# Keep this file empty (or with only comments) to skip heartbeat API calls.
+# 心跳检查任务
 
-# Add tasks below when you want the agent to check something periodically.
-```
+# 股票监控推送
+# 当收到消息"执行股票监控推送任务"时，执行股票监控脚本并推送结果
+# 脚本位置: /Users/shu/.openclaw/workspace/stocks_monitor.py
+# 监控股票: 恩捷股份(002812)、天赐材料(002709)、宁德时代(300750)、东方材料(603110)
+# 推送时间: 周一至周五 10:30, 11:30, 13:30, 14:30

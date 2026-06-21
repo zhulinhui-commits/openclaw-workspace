@@ -38,3 +38,20 @@ Skills are shared. Your setup is yours. Keeping them apart means you can update 
 ---
 
 Add whatever helps you do your job. This is your cheat sheet.
+
+### Tavily Search
+
+- **安装位置:** `/Users/shu/.openclaw/workspace/.venv`
+- **API Key:** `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`
+- **激活命令:** `cd /Users/shu/.openclaw/workspace && source .venv/bin/activate && export $(cat .env | xargs)`
+- **快速搜索:** `python tavily "<查询>" --max-results N`
+- **技能目录:** `~/.openclaw/workspace/skills/tavily-search/`
+- **文档:** `TAVILY.md`, `skills/tavily-search/README.md`
+- **测试脚本:** `python tavily_test.py`
+
+**快速使用:**
+```bash
+cd /Users/shu/.openclaw/workspace
+source .venv/bin/activate
+python tavily "最新 AI 技术" --max-results 5
+```

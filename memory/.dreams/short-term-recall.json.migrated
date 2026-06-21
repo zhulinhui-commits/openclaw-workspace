@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "updatedAt": "2026-06-17T01:38:56.189Z",
+  "entries": {
+    "memory:memory/2026-05-07.md:25:62": {
+      "key": "memory:memory/2026-05-07.md:25:62",
+      "path": "memory/2026-05-07.md",
+      "startLine": 25,
+      "endLine": 62,
+      "source": "memory",
+      "snippet": "**汇率监控（10:00-20:00 6个）** + **备份（2:00）** + **股票监控** agentTurn 模式： ```yaml type: agentTurn enabled: true schedule: \"0 10 * * *\" action: preset: \"return\" input: \"运行汇率监控脚本：python3 /Users/shu/.openclaw/workspace/scripts/exchange_rate_monitor.py\" sessionTarget: isolated timeoutSeconds: 120 deliver: onError: true useAnnounce: false ``` > 注意：exchange_rate_monitor.py 本身已包含 `openclaw message send` 调用来发送通知，所以 agentTurn isolated 模式无需 deliver。 #### 阶段三：备份脚本添加通知 **需修改文件**：`scripts/backup.sh` 添加内容：在 tar 压缩完成后，调用 openclaw message send 发送成功/失败通知到 WeCom 和 WeChat。 ```bash # 在备份完成后添加： openclaw message send --channel wecom --target 13866766138 --message \"🔄 备份完成...\" openclaw message send --channel op",
+      "recallCount": 2,
+      "dailyCount": 0,
+      "groundedCount": 0,
+      "totalScore": 2,
+      "maxScore": 1,
+      "firstRecalledAt": "2026-05-11T00:04:48.686Z",
+      "lastRecalledAt": "2026-06-17T01:38:56.189Z",
+      "queryHashes": [
+        "7b05818e888b",
+        "2f0ad7c0e32a"
+      ],
+      "recallDays": [
+        "2026-05-11",
+        "2026-06-17"
+      ],
+      "conceptTags": [
+        "backup",
+        "备份",
+        "00-20",
+        "users/shu",
+        "exchange-rate-monitor.py",
+        "scripts/backup.sh",
+        "发送成功/失败通知到",
+        "汇率"
+      ]
+    },
+    "memory:memory/2026-05-07.md:55:84": {
+      "key": "memory:memory/2026-05-07.md:55:84",
+      "path": "memory/2026-05-07.md",
+      "startLine": 55,
+      "endLine": 84,
+      "source": "memory",
+      "snippet": "`get-outlook-summary.py` 不存在。方案： a) 创建该脚本（需要配置 Outlook API/Microsoft Graph） b) 直接删除该 cron 任务 建议方案(b)，因为 Exchange/Outlook API 配置较复杂，用户暂时没主动要求。 ### 当前已知无误的任务 - ✅ `exchange-rate-08-00` — 正常运行 - ✅ 6 个新重建的 exchange-rate agentTurn 任务（需验证运行） ### 使用工具提示 - 使用 `openclaw cron list` 查看所有 cron - 使用 `openclaw cron rm <id>` 删除旧任务 - 使用 `openclaw cron add` 或修改 config.yaml 添加新任务 - 修改备份脚本用：`write` 写入 `/Users/shu/.openclaw/workspace/scripts/backup.sh` - 修改/重建 cron：需要 `gateway config.patch` 或直接编辑 OpenClaw 配置 ### 模型信息 (2026-05-07) - 当前模型: deepseek/deepseek-chat - OpenClaw 版本: 2026.5.6 (已从 2026.3.28 自动升级) - 用户时区: Asia/Shanghai (GMT+8) - 用户偏好: 直接高效，不需要客套话 ## 用户交互 (10:17-10:19) - Alex 上线问候，我回复了时间和任务状态 - Alex 问",
+      "recallCount": 1,
+      "dailyCount": 0,
+      "groundedCount": 0,
+      "totalScore": 1,
+      "maxScore": 1,
+      "firstRecalledAt": "2026-05-11T00:04:48.686Z",
+      "lastRecalledAt": "2026-05-11T00:04:48.686Z",
+      "queryHashes": [
+        "7b05818e888b"
+      ],
+      "recallDays": [
+        "2026-05-11"
+      ],
+      "conceptTags": [
+        "backup",
+        "gateway",
+        "备份",
+        "get-outlook-summary.py",
+        "api/microsoft",
+        "exchange/outlook",
+        "exchange-rate-08-00",
+        "exchange-rate"
+      ]
+    },
+    "memory:memory/2026-05-07.md:1:35": {
+      "key": "memory:memory/2026-05-07.md:1:35",
+      "path": "memory/2026-05-07.md",
+      "startLine": 1,
+      "endLine": 35,
+      "source": "memory",
+      "snippet": "# 2026-05-07 日志 ## cron 任务修复计划（未完成 - 需要写入 workspace 文件） 由于 memory flush 阶段只能写入本文件，以下修复待在下个 session 执行： ### 问题汇总 1. **3 个任务报 \"Channel is required\" 错误**：`stock-monitor-tushare`(97次), `daily-news-summary`(42次), `daily-news-summary-noon`(39次) 2. **7 个任务超时**：`exchange-rate-10/12/14/16/18/20-00` + `OpenClaw daily backup` 3. **1 个 WSClient 未连接错误**：`stocks_monitor_hourly`(50次) 4. **1 个脚本缺失**：`get-outlook-summary.py`——Outlook 邮件摘要脚本不存在，导致超时 ### 修复方案（30-60 分钟工作量） #### 阶段一：通道修复（最简单） **需修改文件**：OpenClaw gateway config（cron entries） - `stock-monitor-tushare` → 添加 `channel: wecom` + `to: 13866766138` - `daily-news-summary`（8:00）→ 添加 `channel: wecom` + `to: 13866766138` - `daily-news-summary-noon`（12:",
+      "recallCount": 2,
+      "dailyCount": 0,
+      "groundedCount": 0,
+      "totalScore": 2,
+      "maxScore": 1,
+      "firstRecalledAt": "2026-05-11T00:04:48.686Z",
+      "lastRecalledAt": "2026-06-17T01:38:56.189Z",
+      "queryHashes": [
+        "7b05818e888b",
+        "2f0ad7c0e32a"
+      ],
+      "recallDays": [
+        "2026-05-11",
+        "2026-06-17"
+      ],
+      "conceptTags": [
+        "backup",
+        "gateway",
+        "stock-monitor-tushare",
+        "daily-news-summary",
+        "daily-news-summary-noon",
+        "stocks-monitor-hourly",
+        "get-outlook-summary.py",
+        "30-60"
+      ]
+    },
+    "memory:memory/2026-03-25.md:38:69": {
+      "key": "memory:memory/2026-03-25.md:38:69",
+      "path": "memory/2026-03-25.md",
+      "startLine": 38,
+      "endLine": 69,
+      "source": "memory",
+      "snippet": "- 提出两个备选方案： - 方案1：30%预付 + 40%交付 + 30%试用30天 - 方案2：50%预付 + 50%交付验收 ## 企微智能表格创建 **状态：** ✅ 已创建\"日韩组销售日志\"智能表格 **访问链接：** https://doc.weixin.qq.com/smartsheet/s3_AMkAinhJAEcCN1MsiBGFATyiwJvrp_a **字段结构：** 11个字段（序号、客户意向等级、业务类别、客户名称、联系日期、记录人、拜访情况、销售漏斗、成交金额、当日存在问题及解决记录、备注） **Excel 源文件：** /Users/shu/.openclaw/media/inbound/日韩组销售日志---a9aac1af-54cf-4432-befa-2543feab16d6.xlsx **快捷添加脚本：** /Users/shu/.openclaw/workspace/add_sales_log.py ## 邮件草稿 - Shin先生 **收件人：** yjshin@jaewon.co.kr (Shin先生) **内容：** 1. 制冷罐详细规格说明 → 转发给申理事 2. 2吨半导体吨桶图纸 → 已完成并发送 **图纸文件：** 载元半导体2canister-0325.pdf ## 邮箱监查配置 **邮箱：** shurinki@skyisz.com **密码：** Skystar2025 **状态：** ⚠️ IMAP 连接失败，需要正确的服务器地址",
+      "recallCount": 2,
+      "dailyCount": 0,
+      "groundedCount": 0,
+      "totalScore": 2,
+      "maxScore": 1,
+      "firstRecalledAt": "2026-05-11T00:04:48.686Z",
+      "lastRecalledAt": "2026-06-17T01:38:56.189Z",
+      "queryHashes": [
+        "7b05818e888b",
+        "2f0ad7c0e32a"
+      ],
+      "recallDays": [
+        "2026-05-11",
+        "2026-06-17"
+      ],
+      "conceptTags": [
+        "users/shu",
+        "openclaw/media/inbound/日韩组销售日志",
+        "jaewon.co.kr",
+        "载元半导体2canister-0325.pdf",
+        "skyisz.com",
+        "提出",
+        "方案",
+        "预付"
+      ]
+    },
+    "memory:memory/2026-03-25.md:1:47": {
+      "key": "memory:memory/2026-03-25.md:1:47",
+      "path": "memory/2026-03-25.md",
+      "startLine": 1,
+      "endLine": 47,
+      "source": "memory",
+      "snippet": "# 2026-03-25 ## 企业微信插件安装 安装了 `@wecom/wecom-openclaw-plugin` 插件。 **安装状态：** ✅ 成功 **警告：** 插件包含\"危险代码模式\"（环境变量访问 + 网络发送），可能是凭证收集风险。使用时需谨慎。 **下一步：** 需要重启 gateway 才能加载插件： ``` openclaw gateway restart ``` ## ISO Tank 议价邮件 来自KUKDONG公司的邮件，内容： - 项目：T12 Cooling Tank（SSAM需要提供报价给GEO） - 数量：100个 - 单价：$37,000/个 - 付款条件：租赁合同开始前100%付款 - 交付时间：2026年7月第二周到8月第四周 - 质保：18个月 - 先决条件： 1. Buyer指定主管进行质量保证 2. 与GEO的租赁协议成功 3. Buyer's BOD批准 - 联系人：Kai KIM (Sustainable Strategy Team Lead) - 邮箱：kai.kim@KUKDONG.com ## 回复邮件草稿 已起草回复邮件（保存到 drafts/iso-tank-reply-20260325.md）： - 认可大部分条款（规格、数量、交付、质保） - 对付款条件提出异议：不接受100%预付款 - 提出两个备选方案： - 方案1：30%预付 + 40%交付 + 30%试用30天 - 方案2：50%预付 + 50%交付验收 ## 企微智能表格创建 **状态：** ✅ 已创建\"日韩",
+      "recallCount": 2,
+      "dailyCount": 0,
+      "groundedCount": 0,
+      "totalScore": 2,
+      "maxScore": 1,
+      "firstRecalledAt": "2026-05-11T00:04:48.686Z",
+      "lastRecalledAt": "2026-06-17T01:38:56.189Z",
+      "queryHashes": [
+        "7b05818e888b",
+        "2f0ad7c0e32a"
+      ],
+      "recallDays": [
+        "2026-05-11",
+        "2026-06-17"
+      ],
+      "conceptTags": [
+        "gateway",
+        "网络",
+        "wecom/wecom-openclaw-plugin",
+        "000/个",
+        "kai.kim",
+        "kukdong.com",
+        "企业",
+        "安装"
+      ]
+    },
+    "memory:memory/2026-03-26.md:75:124": {
+      "key": "memory:memory/2026-03-26.md:75:124",
+      "path": "memory/2026-03-26.md",
+      "startLine": 75,
+      "endLine": 124,
+      "source": "memory",
+      "snippet": "**安装位置：** /Users/shu/.openclaw/workspace/skills/news-summary **功能：** 从可信的RSS源获取国际新闻摘要 **支持的新闻源：** - 🌍 BBC World - 世界新闻 - 💼 BBC Business - 商业新闻 - 💻 BBC Tech - 科技新闻 - 🌐 Reuters - 路透新闻 **配置：** - Python 依赖：requests 已安装 - 脚本位置：/Users/shu/.openclaw/workspace/scripts/news_summary.py **Cron Job：** - ID: b0a22732-9f8c-4f4b-9314-083238d63805 - 名称: daily-news-summary - 执行时间: 每天 UTC 23:00（北京时间 07:00） - 状态: 已启用 **测试结果：** - ✅ 成功获取新闻摘要 - ✅ 企业微信通知发送成功 - ⚠️ 微信通知发送失败（需要确认正确的target格式） **新闻格式：** ``` 📰 每日新闻摘要 [日期] 🌍 世界 【BBC World】 • 标题1 • 标题2 💼 商业 【BBC Business】 • 标题1 • 标题2 💻 科技 【BBC Tech】 • 标题1 • 标题2 --- 📡 更新时间：[时间] ``` **注意事项：** - 微信插件target格式需要进一步确认 - 企业微信通知功能正常 - 每天北京时间早上7点自动发",
+      "recallCount": 1,
+      "dailyCount": 0,
+      "groundedCount": 0,
+      "totalScore": 1,
+      "maxScore": 1,
+      "firstRecalledAt": "2026-05-11T00:04:48.686Z",
+      "lastRecalledAt": "2026-05-11T00:04:48.686Z",
+      "queryHashes": [
+        "7b05818e888b"
+      ],
+      "recallDays": [
+        "2026-05-11"
+      ],
+      "conceptTags": [
+        "users/shu",
+        "daily-news-summary",
+        "安装",
+        "位置",
+        "users",
+        "shu",
+        "openclaw",
+        "skills"
+      ]
+    }
+  }
+}

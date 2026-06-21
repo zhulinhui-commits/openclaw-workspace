@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""
+将 Excel 销售日志导入企微智能表格
+"""
+
+import pandas as pd
+import json
+import os
+
+# 读取 Excel 文件
+excel_file = "/Users/shu/.openclaw/media/inbound/日韩组销售日志---a9aac1af-54cf-4432-befa-2543feab16d6.xlsx"
+df = pd.read_excel(excel_file, sheet_name="日韩组销售跟踪表")
+
+# 去除 NaN 值
+df = df.fillna("")
+
+# 准备导入数据
+records = []
+
+for idx, row in df.iterrows():
+    record = {
+        "values": {
+            "序号": [{"type": "text", "text": str(row["序号"]) if row["序号"] else ""}],
+            "客户意向等级": [{"text": str(row["客户意向等级"]) if row["客户意向等级"] else ""}],
+            "业务类别": [{"type": "text", "text": str(row["业务类别"]) if row["业务类别"] else ""}],
+            "客户名称": [{"type": "text", "text": str(row["客户名称"]) if row["客户名称"] else ""}],
+            "联系日期": str(row["联系日期"]) if row["联系日期"] else "",
+            "记录人": [{"type": "text", "text": str(row["记录人"]) if row["记录人"] else ""}],
+            "拜访情况": [{"type": "text", "text": str(row["拜访情况"]) if row["拜访情况"] else ""}],
+            "销售漏斗": [{"type": "text", "text": str(row["销售漏斗"]) if row["销售漏斗"] else ""}],
+            "成交金额": float(row["成交金额"]) if row["成交金额"] and row["成交金额"] != "" else 0,
+            "当日存在问题及解决记录": [{"type": "text", "text": str(row["当日存在问题及解决记录"]) if row["当日存在问题及解决记录"] else ""}],
+            "备注": [{"type": "text", "text": str(row["备注"]) if row["备注"] else ""}]
+        }
+    }
+    records.append(record)
+
+# 保存到文件供企微工具使用
+output_file = "/Users/shu/.openclaw/smartsheet-import.json"
+with open(output_file, 'w', encoding='utf-8') as f:
+    json.dump(records, f, ensure_ascii=False, indent=2)
+
+print(f"成功转换 {len(records)} 条记录")
+print(f"数据已保存到: {output_file}")
+print(f"\n示例记录:")
+print(json.dumps(records[0], ensure_ascii=False, indent=2))
